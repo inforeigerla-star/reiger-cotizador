@@ -13,7 +13,7 @@
   de subir este número — si no, el navegador puede seguir usando la copia
   anterior aunque el archivo en GitHub ya esté actualizado.
 -->
-<link rel="stylesheet" href="css/styles.css?v=5">
+<link rel="stylesheet" href="css/styles.css?v=6">
 </head>
 <body>
 
@@ -248,6 +248,37 @@
       </section>
 
     </div>
+
+    <!-- Columna de rentabilidad (solo uso interno, no sale en ningún PDF) -->
+    <aside class="col-rentab">
+      <section class="panel panel-rentab">
+        <h2>Rentabilidad <span class="rt-interno">interno · no sale en el PDF</span></h2>
+        <div id="rtResumen"></div>
+        <div class="grid-2" style="margin-top:.8rem;">
+          <div class="campo">
+            <label>Lista de precios</label>
+            <select id="rtLista">
+              <option value="fija">Fija (la del Excel)</option>
+              <option value="recalc">Recalculada al margen objetivo</option>
+            </select>
+          </div>
+          <div class="campo"><label>Margen mínimo aceptable (%)</label><input id="rtMin" type="number" min="0" max="100" step="0.5" value="10"></div>
+        </div>
+        <label class="rt-label">Descuento del proveedor (filas, %)</label>
+        <div class="rt-inputs">
+          <input id="rtProv0" type="number" step="0.5" value="15"><input id="rtProv1" type="number" step="0.5" value="18">
+          <input id="rtProv2" type="number" step="0.5" value="20"><input id="rtProv3" type="number" step="0.5" value="25">
+        </div>
+        <label class="rt-label">Descuento a tu cliente (columnas, %)</label>
+        <div class="rt-inputs">
+          <input id="rtCli0" type="number" step="0.5" value="0"><input id="rtCli1" type="number" step="0.5" value="5">
+          <input id="rtCli2" type="number" step="0.5" value="10"><input id="rtCli3" type="number" step="0.5" value="15">
+          <input id="rtCli4" type="number" step="0.5" value="20">
+        </div>
+        <table class="rt" id="rtTabla"></table>
+        <div class="aviso" id="rtNota" style="margin-top:.7rem;"></div>
+      </section>
+    </aside>
   </main>
   </div>
 
@@ -417,7 +448,7 @@
 <script src="config.js?v=5"></script>
 <script src="js/logo.js?v=2"></script>
 <script src="js/banner.js?v=2"></script>
-<script src="js/xlsxdata.js?v=2"></script>
+<script src="js/xlsxdata.js?v=3"></script>
 <script src="js/calc.js?v=3"></script>
 <script src="js/historial.js?v=2"></script>
 <script src="js/cuentas.js?v=2"></script>
@@ -427,6 +458,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="js/repuestos.js?v=6"></script>
 <script src="js/sync.js?v=1"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/rentabilidad.js?v=1"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

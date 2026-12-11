@@ -452,3 +452,29 @@ footer.app-footer {
 }
 .modal-caja h2 { color: var(--violeta); margin-top: 0; }
 .modal-cerrar { float: right; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: #888; }
+
+/* ---------- Panel de rentabilidad (interno) ---------- */
+.col-rentab { grid-column: 1 / -1; }
+@media (min-width: 1480px) {
+  main:has(.col-rentab) { grid-template-columns: 1fr 380px 470px; }
+  .col-rentab { grid-column: 3; position: sticky; top: 1.2rem; max-height: calc(100vh - 2.4rem); overflow-y: auto; }
+}
+.rt-interno { font-size: .65rem; font-weight: 600; color: #b3261e; text-transform: uppercase; letter-spacing: .03em; margin-left: .4rem; }
+.rt-label { display: block; font-size: .72rem; color: #555; font-weight: 600; margin: .7rem 0 .25rem; }
+.rt-inputs { display: flex; gap: .3rem; }
+.rt-inputs input { width: 100%; min-width: 0; box-sizing: border-box; text-align: center; padding: .3rem .2rem; border: 1px solid var(--borde); border-radius: 4px; font-size: .8rem; background: #fffde0; }
+.rt-hoy { display: grid; gap: .25rem; padding: .6rem .7rem; border-radius: 8px; font-size: .8rem; border: 1px solid #ddd; }
+.rt-hoy div { display: flex; justify-content: space-between; gap: .6rem; }
+.rt-hoy span { color: #555; }
+.rt-hoy.ok { background: #e8f5e9; border-color: #b7dfb9; }
+.rt-hoy.medio { background: #fff8e1; border-color: #f0e0a0; }
+.rt-hoy.mal { background: #fdeaea; border-color: #f2b8b5; }
+table.rt { width: 100%; border-collapse: collapse; margin-top: .8rem; table-layout: fixed; font-size: .72rem; }
+table.rt th { background: var(--lavanda); padding: .3rem .15rem; text-align: center; font-weight: 700; }
+table.rt td { padding: .3rem .1rem; text-align: center; border: 1px solid #fff; line-height: 1.2; }
+table.rt td b { display: block; font-size: .78rem; }
+table.rt td small { display: block; color: #555; font-size: .66rem; }
+table.rt td.ok { background: #d9f0db; }
+table.rt td.medio { background: #fff3c4; }
+table.rt td.mal { background: #f9d3d0; }
+table.rt td.maxd { background: #eee; }

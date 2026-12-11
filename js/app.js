@@ -172,6 +172,7 @@
     actualizarVisibilidadDescuentos();
     actualizarVisibilidadIva();
     renderItems();
+    if (typeof ReigerRentab !== "undefined") ReigerRentab.init(contextoRentabilidad);
     recalcularTodo();
     renderConfirmados();
 
@@ -565,6 +566,21 @@
   function recalcularTodo() {
     recalcularTotales();
     if ($("fComparar").checked) recalcularTotales("B");
+    if (typeof ReigerRentab !== "undefined") ReigerRentab.refrescar();
+  }
+
+  // Datos que necesita el panel de rentabilidad (solo lectura, uso interno).
+  function contextoRentabilidad() {
+    const modalidad = $("fModalidad").value;
+    const nombreSet = $("fSet").value;
+    const set = excelData && nombreSet ? excelData.sets[nombreSet] : null;
+    const cantidad = Number($("fCantidadSets").value) || 0;
+    const descCliente = ReigerCalc.tieneDescuentoPorCantidad(modalidad)
+      ? ReigerCalc.descuentoPorCantidad(tablaDescuentos, cantidad) : 0;
+    return {
+      set, costeo: excelData ? excelData.costeo : null, modalidad, cantidad, descCliente,
+      precioLista: set ? ReigerCalc.precioUnitarioSet(excelData.sets, nombreSet, modalidad) : null
+    };
   }
 
   // ==========================================================

@@ -66,7 +66,16 @@ const ReigerXlsx = (function () {
     const sheet = wb.Sheets["Precios"];
     if (!sheet) throw new Error('No encuentro la hoja "Precios" en el archivo.');
     const ivaPct = Number(cellAt(sheet, "M", 2)) || 0.21;
-    const filas = readColumnBlock(sheet, 3, ["A", "L", "W"], 4);
+    // Además de los precios de venta (L, W) se leen los datos de COSTO para el
+    // panel de rentabilidad: lista Reiger (B), envío (G), gastos fijos Arg. (I) y exterior (U).
+    const filas = readColumnBlock(sheet, 3, ["A", "L", "W", "B", "G", "I", "U", "J", "T"], 4);
+    const costeo = {
+      descProv: Number(cellAt(sheet, "C", 1)),     // descuento que hoy da el proveedor (0,15)
+      factor: Number(cellAt(sheet, "E", 1)),       // factor 1,21 del Excel
+      margenArg: Number(cellAt(sheet, "K", 1)),    // 0,22
+      margenExt: Number(cellAt(sheet, "V", 1))     // 0,20
+    };
+    const numOrNull = (v) => { const n = Number(v); return (v === undefined || v === null || v === "" || !isFinite(n)) ? null : n; };
     const sets = {};
     const setOrder = [];
     for (const f of filas) {
@@ -76,11 +85,19 @@ const ReigerXlsx = (function () {
       const exterior = Number(f.W);
       sets[nombre] = {
         argentina: isFinite(argentina) ? argentina : null,
-        exterior: isFinite(exterior) ? exterior : null
+        exterior: isFinite(exterior) ? exterior : null,
+        lista: numOrNull(f.B),
+        envio: numOrNull(f.G),
+        fijosArg: numOrNull(f.I),
+        fijosExt: numOrNull(f.U),
+        // Costo tal cual figura en el Excel hoy (col. J = puesto en Argentina; T+U = exterior).
+        // Se usa como base para respetar ajustes manuales que tenga alguna fila.
+        costoArg: numOrNull(f.J),
+        costoExt: (numOrNull(f.T) !== null && numOrNull(f.U) !== null) ? numOrNull(f.T) + numOrNull(f.U) : null
       };
       setOrder.push(nombre);
     }
-    return { sets, setOrder, ivaPct };
+    return { sets, setOrder, ivaPct, costeo };
   }
 
   function parseInfo(wb) {
@@ -124,11 +141,11 @@ const ReigerXlsx = (function () {
 
   function parseWorkbook(arrayBuffer) {
     const wb = XLSX.read(arrayBuffer, { type: "array", cellFormula: false });
-    const { sets, setOrder, ivaPct } = parsePrecios(wb);
+    const { sets, setOrder, ivaPct, costeo } = parsePrecios(wb);
     const componentesPorSet = parseInfo(wb);
     const { codigos, codigosList } = parseBaseDeDatos(wb);
     const dolarVenta = parseTC(wb);
-    return { sets, setOrder, ivaPct, componentesPorSet, codigos, codigosList, dolarVenta };
+    return { sets, setOrder, ivaPct, costeo, componentesPorSet, codigos, codigosList, dolarVenta };
   }
 
   function cargarArchivo(file) {
