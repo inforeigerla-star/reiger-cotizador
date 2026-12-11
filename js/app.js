@@ -320,10 +320,9 @@
     const estado = $("estadoArchivo");
     const fecha = fechaIso ? new Date(fechaIso).toLocaleString("es-AR") : "";
     estado.className = "estado-archivo ok";
-    estado.innerHTML = `Cargado: <strong>${nombreArchivo || "archivo"}</strong>` +
-      (fecha ? ` (guardado el ${fecha})` : "") +
-      ` — ${data.setOrder.length} sets, ${data.codigosList.length} códigos.` +
-      ` <input type="file" id="inputExcel" accept=".xlsx,.xlsm,.xls" title="Cargar otro archivo">`;
+    estado.innerHTML = `<div class="estado-texto"><div class="estado-titulo">Cargado: <strong>${nombreArchivo || "archivo"}</strong></div>` +
+      `<div class="estado-detalle">${data.setOrder.length} sets · ${data.codigosList.length} códigos` + (fecha ? ` · guardado el ${fecha}` : "") + `</div></div>` +
+      `<label class="estado-cambiar">Cargar otro archivo <input type="file" id="inputExcel" accept=".xlsx,.xlsm,.xls" title="Cargar otro archivo"></label>`;
     // El input de arriba reemplaza al que había; hay que re-engancharlo.
     const nuevoInput = estado.querySelector("#inputExcel");
     if (nuevoInput) nuevoInput.addEventListener("change", onArchivoSeleccionado);

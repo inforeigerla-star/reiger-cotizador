@@ -404,7 +404,12 @@ table.descuentos input {
 }
 .estado-archivo.ok { background: #e6f4ea; color: #1e7a34; }
 .estado-archivo.error { background: #fdeceb; color: #b3261e; }
-.estado-archivo input[type=file] { font-size: .8rem; }
+.estado-archivo { flex-wrap: wrap; justify-content: space-between; }
+.estado-texto { flex: 1 1 240px; min-width: 0; }
+.estado-titulo { font-weight: 600; overflow-wrap: anywhere; }
+.estado-detalle { font-size: .78rem; opacity: .85; margin-top: .15rem; }
+.estado-cambiar { font-size: .78rem; color: var(--violeta); font-weight: 600; cursor: pointer; display: flex; flex-direction: column; gap: .25rem; }
+.estado-archivo input[type=file] { font-size: .78rem; max-width: 100%; }
 
 /* ---------- Historial ---------- */
 .historial-tabla { width: 100%; border-collapse: collapse; font-size: .82rem; }
