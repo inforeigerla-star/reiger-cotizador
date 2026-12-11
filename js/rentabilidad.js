@@ -83,14 +83,18 @@ const ReigerRentab = (function () {
     const listaFija = $("rtLista").value === "fija";
     const minimo = num($("rtMin").value) / 100;
 
-    // --- Resumen: cómo está la cotización HOY (proveedor del Excel, descuento actual al cliente)
-    const hoy = escenario(ctx, ctx.costeo.descProv, ctx.descCliente, true, margenObj);
+    // --- Resumen: la cotización actual con el descuento REAL del proveedor (el que se cargue arriba;
+    // si está vacío, el del Excel) y el descuento actual al cliente.
+    const provTexto = $("rtProvReal").value;
+    const dpReal = provTexto === "" ? ctx.costeo.descProv : Math.max(0, num(provTexto) / 100);
+    const hoy = escenario(ctx, dpReal, ctx.descCliente, true, margenObj);
     const claseHoy = hoy.margen >= margenObj - 0.0005 ? "ok" : (hoy.margen >= minimo ? "medio" : "mal");
     resumen.innerHTML = `
       <div class="rt-hoy ${claseHoy}">
         <div><span>Costo total</span><b>USD ${usd(hoy.costoTotal)}</b></div>
         <div><span>Venta total (desc. cliente ${pct(ctx.descCliente)})</span><b>USD ${usd(hoy.ventaTotal)}</b></div>
-        <div><span>Ganancia hoy</span><b>USD ${usd(hoy.ganancia)} · ${pct(hoy.margen)}</b></div>
+        <div><span>Desc. proveedor usado</span><b>${pct(dpReal)}${provTexto === "" ? " (Excel)" : ""}</b></div>
+        <div><span>Ganancia de esta cotización</span><b>USD ${usd(hoy.ganancia)} · ${pct(hoy.margen)}</b></div>
         <div><span>Margen objetivo del Excel</span><b>${pct(margenObj)}</b></div>
       </div>`;
 
@@ -121,7 +125,7 @@ const ReigerRentab = (function () {
   function init(fnContexto) {
     obtenerContexto = fnContexto;
     iniciado = true;
-    const ids = ["rtLista", "rtMin"];
+    const ids = ["rtLista", "rtMin", "rtProvReal"];
     for (let i = 0; i < 4; i++) ids.push("rtProv" + i);
     for (let i = 0; i < 5; i++) ids.push("rtCli" + i);
     ids.forEach(id => $(id).addEventListener("input", refrescar));

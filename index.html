@@ -253,6 +253,10 @@
     <aside class="col-rentab">
       <section class="panel panel-rentab">
         <h2>Rentabilidad <span class="rt-interno">interno · no sale en el PDF</span></h2>
+        <div class="campo" style="margin-bottom:.7rem;">
+          <label>Descuento real del proveedor para esta cotización (%) — vacío = el del Excel</label>
+          <input id="rtProvReal" type="number" min="0" max="100" step="0.5" placeholder="Ej: 20" style="background:#fffde0;">
+        </div>
         <div id="rtResumen"></div>
         <div class="grid-2" style="margin-top:.8rem;">
           <div class="campo">
@@ -458,7 +462,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="js/repuestos.js?v=6"></script>
 <script src="js/sync.js?v=1"></script>
-<script src="js/rentabilidad.js?v=1"></script>
+<script src="js/rentabilidad.js?v=2"></script>
 <script src="js/app.js?v=9"></script>
 </body>
 </html>
