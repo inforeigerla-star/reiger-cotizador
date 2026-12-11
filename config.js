@@ -65,7 +65,7 @@ window.REIGER_CONFIG = {
   // Máximo de ítems por cotización (igual que en el Excel actual)
   maxItems: {
     normal: 12,          // modalidad "Argentina" o "Sudamérica"
-    conDescuento: 8      // modalidad "Sudamérica c/desc."
+    conDescuento: 12    // modalidad "Sudamérica c/desc."
   },
 
   paises: [
