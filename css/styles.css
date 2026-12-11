@@ -235,11 +235,13 @@ table.items button.quitar {
 .items-footer button:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ---------- Tabla de descuentos editable ---------- */
-table.descuentos { width: 100%; border-collapse: collapse; font-size: .82rem; }
+table.descuentos { width: 100%; border-collapse: collapse; font-size: .82rem; table-layout: fixed; }
 table.descuentos th { background: var(--lavanda); padding: .3rem; }
 table.descuentos td { padding: .25rem; text-align: center; }
 table.descuentos input {
-  width: 60px;
+  width: 100%;
+  max-width: 60px;
+  box-sizing: border-box;
   text-align: center;
   border: 1px solid var(--borde);
   border-radius: 4px;

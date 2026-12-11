@@ -451,10 +451,18 @@
   function renderTablaDescuentos() {
     const tabla = $("tablaDescuentos");
     const cantidades = Object.keys(tablaDescuentos).map(Number).sort((a, b) => a - b);
-    let html = "<tr><th>Sets</th>" + cantidades.map(c => `<td>${c}</td>`).join("") + "</tr>";
-    html += "<tr><th>Desc.</th>" + cantidades.map(c =>
-      `<td><input type="number" step="1" min="0" max="100" value="${Math.round(tablaDescuentos[c] * 100)}" data-cant="${c}"></td>`
-    ).join("") + "</tr>";
+    // En bloques de 5 columnas (cantidad arriba, % abajo) para que, aunque haya
+    // hasta 20 cantidades, la tabla entre siempre en el ancho del panel.
+    const POR_FILA = 5;
+    let html = "";
+    for (let i = 0; i < cantidades.length; i += POR_FILA) {
+      const bloque = cantidades.slice(i, i + POR_FILA);
+      const relleno = "<td></td>".repeat(POR_FILA - bloque.length);
+      html += "<tr><th>Sets</th>" + bloque.map(c => `<td>${c}</td>`).join("") + relleno + "</tr>";
+      html += "<tr><th>Desc. %</th>" + bloque.map(c =>
+        `<td><input type="number" step="1" min="0" max="100" value="${Math.round(tablaDescuentos[c] * 100)}" data-cant="${c}"></td>`
+      ).join("") + relleno + "</tr>";
+    }
     tabla.innerHTML = html;
     tabla.querySelectorAll("input").forEach(inp => {
       inp.addEventListener("input", () => {
