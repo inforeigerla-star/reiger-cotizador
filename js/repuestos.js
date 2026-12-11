@@ -199,6 +199,7 @@ const ReigerRepuestos = (function () {
       cantItems: itemsPdf.length,
       total: Number((c.total * c.factor).toFixed(2)),   // en la moneda de salida
       moneda: c.moneda,
+      pdfDatos: datos,   // datos exactos del PDF: permiten volver a descargarlo idéntico
       snapshot: {
         moneda: c.moneda, tc: c.tc, aplicaIva: c.aplicaIva, recargoPct: c.recargoPct,
         incluyeDuty: c.incluyeDuty, duty: num($("rpDuty").value),   // los precios de los ítems siempre quedan en USD
@@ -226,6 +227,7 @@ const ReigerRepuestos = (function () {
         <td>${(r.total ?? 0).toLocaleString("es-AR", { minimumFractionDigits: 2 })}</td>
         <td>${r.moneda || "USD"}</td>
         <td>
+          <button type="button" class="descargar-pdf" data-numero="${r.numero}" title="Volver a descargar el PDF">📄</button>
           <button type="button" class="editar-cot" data-numero="${r.numero}" title="Cargar en el formulario (genera una cotización nueva)">✎</button>
           <button type="button" class="eliminar" data-numero="${r.numero}" title="Eliminar del historial">✕</button>
         </td>
@@ -243,6 +245,45 @@ const ReigerRepuestos = (function () {
     tbody.querySelectorAll("button.editar-cot").forEach(btn => {
       btn.addEventListener("click", () => cargarParaEditar(Number(btn.dataset.numero)));
     });
+    tbody.querySelectorAll("button.descargar-pdf").forEach(btn => {
+      btn.addEventListener("click", () => descargarPdf(Number(btn.dataset.numero)));
+    });
+  }
+
+  // Vuelve a descargar el PDF. Los presupuestos nuevos guardan los datos exactos; los
+  // anteriores se reconstruyen desde el formulario guardado y, si el total no coincide
+  // con el original, se avisa antes de descargar.
+  function descargarPdf(numero) {
+    const reg = leer().find(r => r.numero === numero);
+    if (!reg) return;
+    let datos = reg.pdfDatos;
+    if (!datos) {
+      const s = reg.snapshot;
+      if (!s) { alert("Este presupuesto es muy antiguo y no guardó los datos para rehacer el PDF."); return; }
+      const CFG = window.REIGER_CONFIG;
+      const items = (s.items || []).map(it => ({ codigo: it.codigo, descripcion: it.descripcion, cantidad: num(it.cantidad), precio: num(it.precio) }));
+      const subtotal = items.reduce((t, it) => t + it.cantidad * it.precio, 0);
+      const moneda = s.moneda || "USD";
+      const factor = moneda === "ARS" ? num(s.tc) : 1;
+      if (moneda === "ARS" && !(factor > 0)) { alert("Este presupuesto en pesos no guardó el tipo de cambio."); return; }
+      const ivaPct = CFG.defaults.ivaPct || 0.21;
+      const recargo = subtotal * num(s.recargoPct) / 100;
+      const duty = s.incluyeDuty ? num(s.duty) : 0;
+      const cargos = recargo + num(s.envio) + num(s.transf) + duty;
+      const iva = s.aplicaIva ? subtotal * ivaPct : 0;
+      const total = subtotal + iva + cargos;
+      if (Math.abs(total * factor - reg.total) > Math.max(0.01, Math.abs(reg.total) * 0.001)) {
+        const f = (v) => ReigerCalc.formatoMoneda(v, moneda);
+        if (!confirm(`Este presupuesto es anterior a la función de reimpresión exacta.\n\nTotal original: ${f(reg.total)}\nTotal recalculado: ${f(total * factor)}\n\nEl PDF saldría con el total recalculado. ¿Descargarlo igual?`)) return;
+      }
+      datos = {
+        numero: reg.numero, cliente: s.cliente, direccion: s.direccion, ciudad: s.ciudad, pais: s.pais,
+        condPago: s.condPago, fecha: s.fecha, validez: s.validez, incoterm: s.incoterm, items,
+        subtotal, cargos, total, moneda, tc: num(s.tc), factor, aplicaIva: !!s.aplicaIva, ivaPct, iva,
+        leyenda: "", contacto: CFG.contacto, notas: CFG.notas
+      };
+    }
+    ReigerPdf.generarRepuestos(datos).save(ReigerPdf.nombreArchivoRepuestos(datos.numero, datos.cliente));
   }
 
   function cargarParaEditar(numero) {

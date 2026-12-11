@@ -696,7 +696,9 @@
       total: Number(calculo.totalFinal.toFixed(2)),
       moneda,
       estado: "GENERADA",
-      snapshot
+      snapshot,
+      // Datos exactos con los que se armó el PDF: permiten volver a descargarlo idéntico.
+      pdfDatos: datosPdf
     };
     if (edicionRevisionDe) registro.revisionDe = edicionRevisionDe;
     ReigerHistorial.agregarRegistro(registro);
@@ -741,7 +743,7 @@
         <td>${(r.total ?? 0).toLocaleString("es-AR", { minimumFractionDigits: 2 })}</td>
         <td>${r.moneda || ""}</td>
         <td>${r.estado || ""}</td>
-        <td>${botonEditar} ${botonCuenta} <button type="button" class="eliminar" data-numero="${r.numero}" title="Eliminar esta cotización del historial">✕</button></td>
+        <td class="acciones-hist"><button type="button" class="descargar-pdf" data-numero="${r.numero}" title="Volver a descargar el PDF">📄</button> ${botonEditar} ${botonCuenta} <button type="button" class="eliminar" data-numero="${r.numero}" title="Eliminar esta cotización del historial">✕</button></td>
       </tr>
     `;
     }).join("") || `<tr><td colspan="10" style="text-align:center; color:#999; padding:1.5rem;">Todavía no generaste ninguna cotización.</td></tr>`;
@@ -774,6 +776,46 @@
     tbody.querySelectorAll("button.editar-cot").forEach(btn => {
       btn.addEventListener("click", () => cargarParaEditar(Number(btn.dataset.numero)));
     });
+    tbody.querySelectorAll("button.descargar-pdf").forEach(btn => {
+      btn.addEventListener("click", () => descargarPdfDeRegistro(Number(btn.dataset.numero)));
+    });
+  }
+
+  // Vuelve a descargar el PDF de una cotización del historial. Las generadas desde
+  // esta versión guardan los datos exactos del PDF y salen idénticas. Las anteriores
+  // se reconstruyen con el formulario guardado + precios y T.C. de hoy, y si el total
+  // no coincide con el original se avisa antes de descargar.
+  function descargarPdfDeRegistro(numero) {
+    const r = ReigerHistorial.obtenerTodos().find(x => x.numero === numero);
+    if (!r) return;
+    let datos = r.pdfDatos;
+    if (!datos) {
+      const s = r.snapshot;
+      if (!s) { alert("Esta cotización es muy antigua y no guardó los datos para rehacer el PDF."); return; }
+      if (!excelData) { alert("Para rehacer el PDF de una cotización anterior hace falta cargar primero el Excel de precios."); return; }
+      const precio = ReigerCalc.precioUnitarioSet(excelData.sets, s.set, s.modalidad);
+      if (precio === null) { alert("El Excel cargado no tiene precio para ese set en esa modalidad."); return; }
+      const input = {
+        modalidad: s.modalidad, cantidadSets: s.cantidadSets, precioUnitarioUSD: precio, tablaDescuentos,
+        envioUnitarioUSD: s.envioUnitarioUSD, incluirEnvio: s.incluirEnvio, monedaSalida: s.monedaSalida,
+        dolarVenta: Number($("fDolarVenta").value) || 0,
+        ivaPct: typeof excelData.ivaPct === "number" ? excelData.ivaPct : CFG.defaults.ivaPct,
+        aplicaIva: s.aplicaIva !== false, baseParaPlanDePago: s.basePago, porcentajeInicio: s.porcentajeInicio
+      };
+      const calculo = ReigerCalc.calcular(input);
+      const dif = Math.abs(calculo.totalFinal - r.total);
+      if (dif > Math.max(0.01, Math.abs(r.total) * 0.001)) {
+        const f = (v) => ReigerCalc.formatoMoneda(v, r.moneda);
+        if (!confirm(`Esta cotización es anterior a la función de reimpresión exacta.\n\nTotal original: ${f(r.total)}\nTotal recalculado con precios y tipo de cambio de hoy: ${f(calculo.totalFinal)}\n\nEl PDF saldría con el total recalculado. ¿Descargarlo igual?`)) return;
+      }
+      datos = {
+        numero: r.numero, cliente: s.cliente, direccion: s.direccion, ciudad: s.ciudad, pais: s.pais,
+        condPago: s.condPago, fecha: s.fecha, validez: s.validez, incoterm: s.incoterm, set: s.set,
+        modalidad: s.modalidad, items: s.items || [], moneda: s.monedaSalida, basePago: s.basePago, calculo,
+        contacto: CFG.contacto, banco: CFG.banco, notas: CFG.notas
+      };
+    }
+    ReigerPdf.generar(datos).save(ReigerPdf.nombreArchivo(datos.numero, datos.cliente, datos.set));
   }
 
   // Panel fijo a la derecha con los presupuestos ya CONFIRMADOS: tocar
