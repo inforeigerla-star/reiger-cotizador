@@ -57,7 +57,9 @@ window.REIGER_CONFIG = {
   // el valor inicial la primera vez que se usa la app en un navegador.
   tablaDescuentos: {
     1: 0, 2: 0.02, 3: 0.03, 4: 0.04, 5: 0.05,
-    6: 0.06, 7: 0.07, 8: 0.08, 9: 0.09, 10: 0.10
+    6: 0.06, 7: 0.07, 8: 0.08, 9: 0.09, 10: 0.10,
+    11: 0.11, 12: 0.12, 13: 0.13, 14: 0.14, 15: 0.15,
+    16: 0.16, 17: 0.17, 18: 0.18, 19: 0.19, 20: 0.20
   },
 
   // Máximo de ítems por cotización (igual que en el Excel actual)

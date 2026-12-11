@@ -21,7 +21,10 @@
   function cargarTablaDescuentos() {
     try {
       const raw = localStorage.getItem("reiger_tabla_descuentos_v1");
-      if (raw) return JSON.parse(raw);
+      // Se mezcla sobre los valores de config.js: así, si se agregan cantidades
+      // nuevas (ej. 11 a 20), aparecen aunque ya hubiera una tabla guardada en
+      // este navegador, y lo que el usuario editó antes se respeta.
+      if (raw) return Object.assign({}, CFG.tablaDescuentos, JSON.parse(raw));
     } catch (e) { /* noop */ }
     return Object.assign({}, CFG.tablaDescuentos);
   }
