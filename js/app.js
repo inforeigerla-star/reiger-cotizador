@@ -113,6 +113,19 @@
     // OJO: "const" de nivel superior no cuelga de window, por eso typeof y no window.X
     if (typeof ReigerRepuestos !== "undefined") ReigerRepuestos.init();
 
+    // Presupuestos confirmados: se puede plegar tocando el título (queda recordado en este navegador).
+    const tituloConf = $("tituloConfirmados"), listaConf = $("listaConfirmados");
+    const aplicarPlegado = (plegado) => {
+      listaConf.classList.toggle("oculto", plegado);
+      tituloConf.classList.toggle("plegado", plegado);
+    };
+    aplicarPlegado(localStorage.getItem("reiger_confirmados_plegado") === "1");
+    tituloConf.addEventListener("click", () => {
+      const plegado = !listaConf.classList.contains("oculto");
+      aplicarPlegado(plegado);
+      localStorage.setItem("reiger_confirmados_plegado", plegado ? "1" : "0");
+    });
+
     // Sincronización con Firebase: cuando llegan datos de otro dispositivo
     // se vuelve a dibujar lo que esté a la vista.
     window.addEventListener("reiger-sync", () => {
@@ -552,7 +565,11 @@
     $("bloqueTotales" + sufijo).innerHTML = html;
 
     if (!sufijo) {
-      $("btnGenerarPdf").disabled = !c.precioValido || !$("fCliente").value.trim();
+      const faltan = [];
+    if (!$("fCliente").value.trim()) faltan.push("el nombre del cliente");
+    if (!c.precioValido) faltan.push("un set (y el Excel cargado)");
+    $("btnGenerarPdf").disabled = faltan.length > 0;
+    $("motivoPdf").textContent = faltan.length ? "Para generar el PDF falta: " + faltan.join(" y ") + "." : "";
     }
   }
   function fila(label, valor) {

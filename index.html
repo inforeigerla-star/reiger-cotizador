@@ -13,7 +13,7 @@
   de subir este número — si no, el navegador puede seguir usando la copia
   anterior aunque el archivo en GitHub ya esté actualizado.
 -->
-<link rel="stylesheet" href="css/styles.css?v=7">
+<link rel="stylesheet" href="css/styles.css?v=9">
 </head>
 <body>
 
@@ -50,7 +50,7 @@
   <div id="vistaSets">
   <section class="confirmados-top">
     <div class="confirmados-top-header">
-      <h2>💰 Presupuestos confirmados</h2>
+      <h2 id="tituloConfirmados" title="Tocá para mostrar u ocultar">💰 Presupuestos confirmados</h2>
     </div>
     <div id="listaConfirmados" class="confirmados-grid"></div>
   </section>
@@ -170,6 +170,14 @@
         </div>
       </section>
 
+      <section class="panel panel-acciones">
+        <div class="acciones" style="flex-direction:column;">
+          <button class="btn btn-primario" id="btnGenerarPdf">Generar PDF de la cotización</button>
+          <div id="motivoPdf" class="motivo-pdf"></div>
+          <button class="btn btn-secundario" id="btnVerHistorial">Ver historial</button>
+        </div>
+      </section>
+
       <section class="panel panel-control">
         <h2>Panel de control</h2>
         <div class="grid-2" style="grid-template-columns:1fr;">
@@ -240,13 +248,6 @@
         </div>
       </section>
 
-      <section class="panel">
-        <div class="acciones" style="flex-direction:column;">
-          <button class="btn btn-primario" id="btnGenerarPdf">Generar PDF de la cotización</button>
-          <button class="btn btn-secundario" id="btnVerHistorial">Ver historial</button>
-        </div>
-      </section>
-
     </div>
 
     <!-- Columna de rentabilidad (solo uso interno, no sale en ningún PDF) -->
@@ -255,7 +256,7 @@
         <h2>Rentabilidad <span class="rt-interno">interno · no sale en el PDF</span></h2>
         <div class="campo" style="margin-bottom:.7rem;">
           <label>Descuento real del proveedor para esta cotización (%) — vacío = el del Excel</label>
-          <input id="rtProvReal" type="number" min="0" max="100" step="0.5" placeholder="Ej: 20" style="background:#fffde0;">
+          <input id="rtProvReal" type="number" min="0" max="100" step="0.5" placeholder="Ej: 20">
         </div>
         <div id="rtResumen"></div>
         <div class="grid-2" style="margin-top:.8rem;">
@@ -463,6 +464,6 @@
 <script src="js/repuestos.js?v=6"></script>
 <script src="js/sync.js?v=1"></script>
 <script src="js/rentabilidad.js?v=2"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

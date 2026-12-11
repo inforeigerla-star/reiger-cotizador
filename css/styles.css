@@ -98,14 +98,7 @@ main {
 @media (min-width: 980px) {
   main { grid-template-columns: 1fr 380px; }
   .col-ancha { grid-column: 1; }
-  .col-panel {
-    grid-column: 2;
-    position: sticky;
-    top: 1.2rem;
-    max-height: calc(100vh - 2.4rem);
-    overflow-y: auto;
-    padding-right: .2rem;
-  }
+  .col-panel { grid-column: 2; }
 }
 
 section.panel {
@@ -133,7 +126,7 @@ section.panel h2 {
   border: 1px solid var(--borde);
   border-radius: 6px;
   font-size: .92rem;
-  background: var(--amarillo-suave);
+  background: #fff;
   font-family: inherit;
   transition: border-color .15s, box-shadow .15s;
 }
@@ -147,12 +140,11 @@ table.descuentos input:focus {
   box-shadow: 0 0 0 3px rgba(123,45,139,.14);
 }
 
-/* Panel de control: fondo amarillo como en el Excel */
+/* Panel de control: campos blancos; el amarillo suave solo aparece al pasar el mouse o enfocar,
+   así se distingue lo editable de lo que es solo lectura (gris, línea punteada). */
 .panel-control .campo input,
-.panel-control .campo select {
-  background: #fffde0;
-  border: 1px solid #e6d84a;
-}
+.panel-control .campo select { background: #fff; }
+.campo input:hover, .campo select:hover { background: var(--amarillo-suave); }
 .panel-control .campo.solo-lectura input {
   background: var(--gris-claro);
   border-style: dashed;
@@ -462,12 +454,12 @@ footer.app-footer {
 .col-rentab { grid-column: 1 / -1; }
 @media (min-width: 1480px) {
   main:has(.col-rentab) { grid-template-columns: 1fr 380px 470px; }
-  .col-rentab { grid-column: 3; position: sticky; top: 1.2rem; max-height: calc(100vh - 2.4rem); overflow-y: auto; }
+  .col-rentab { grid-column: 3; }
 }
 .rt-interno { font-size: .65rem; font-weight: 600; color: #b3261e; text-transform: uppercase; letter-spacing: .03em; margin-left: .4rem; }
 .rt-label { display: block; font-size: .72rem; color: #555; font-weight: 600; margin: .7rem 0 .25rem; }
 .rt-inputs { display: flex; gap: .3rem; }
-.rt-inputs input { width: 100%; min-width: 0; box-sizing: border-box; text-align: center; padding: .3rem .2rem; border: 1px solid var(--borde); border-radius: 4px; font-size: .8rem; background: #fffde0; }
+.rt-inputs input { width: 100%; min-width: 0; box-sizing: border-box; text-align: center; padding: .3rem .2rem; border: 1px solid var(--borde); border-radius: 4px; font-size: .8rem; background: #fff; }
 .rt-hoy { display: grid; gap: .25rem; padding: .6rem .7rem; border-radius: 8px; font-size: .8rem; border: 1px solid #ddd; }
 .rt-hoy div { display: flex; justify-content: space-between; gap: .6rem; }
 .rt-hoy span { color: #555; }
@@ -483,3 +475,12 @@ table.rt td.ok { background: #d9f0db; }
 table.rt td.medio { background: #fff3c4; }
 table.rt td.mal { background: #f9d3d0; }
 table.rt td.maxd { background: #eee; }
+/* Aviso de por qué el botón de PDF está deshabilitado */
+.motivo-pdf { font-size: .76rem; color: #b3261e; text-align: center; min-height: 0; }
+.motivo-pdf:empty { display: none; }
+.panel-acciones { border: 2px solid var(--lavanda); }
+/* Título de confirmados plegable */
+#tituloConfirmados { cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+#tituloConfirmados::after { content: "▾"; font-size: .9rem; }
+#tituloConfirmados.plegado { border-radius: 10px; }
+#tituloConfirmados.plegado::after { content: "▸"; }
