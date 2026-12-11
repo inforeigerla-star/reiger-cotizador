@@ -99,7 +99,12 @@ const ReigerRepuestos = (function () {
       (ars && !(c.tc > 0) ? `<div class="aviso" style="margin-top:.5rem; color:#b3261e;">Cargá un tipo de cambio mayor a 0.</div>` : "");
     $("rpTablaItems").classList.toggle("ars", ars);
     $("campoDuty").classList.toggle("oculto", !c.incluyeDuty);
-    $("rpBtnPdf").disabled = !$("rpCliente").value.trim() || !itemsValidos().length || (ars && !(c.tc > 0));
+    const faltan = [];
+    if (!$("rpCliente").value.trim()) faltan.push("el nombre del cliente");
+    if (!itemsValidos().length) faltan.push("al menos un repuesto (código o descripción, con cantidad)");
+    if (ars && !(c.tc > 0)) faltan.push("un tipo de cambio mayor a 0");
+    $("rpBtnPdf").disabled = faltan.length > 0;
+    $("rpMotivoPdf").textContent = faltan.length ? "Para generar el PDF falta: " + faltan.join("; ") + "." : "";
   }
 
   // ---------------- Ítems ----------------

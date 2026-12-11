@@ -13,7 +13,7 @@
   de subir este número — si no, el navegador puede seguir usando la copia
   anterior aunque el archivo en GitHub ya esté actualizado.
 -->
-<link rel="stylesheet" href="css/styles.css?v=9">
+<link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 <body>
 
@@ -178,7 +178,7 @@
         </div>
       </section>
 
-      <section class="panel panel-control">
+      <section class="panel panel-control" id="panelControl" data-plegable>
         <h2>Panel de control</h2>
         <div class="grid-2" style="grid-template-columns:1fr;">
           <div class="campo">
@@ -243,8 +243,10 @@
         </div>
 
         <div id="bloqueTablaDescuentos" class="oculto" style="margin-top:1rem;">
-          <label style="font-size:.78rem; color:#555; font-weight:600;">Tabla de descuentos por cantidad (editable)</label>
-          <table class="descuentos" id="tablaDescuentos"></table>
+          <details id="detDescuentos" class="det-descuentos">
+            <summary>Tabla de descuentos por cantidad (editable)<span id="resumenDescuentos"></span></summary>
+            <table class="descuentos" id="tablaDescuentos"></table>
+          </details>
         </div>
       </section>
 
@@ -252,7 +254,7 @@
 
     <!-- Columna de rentabilidad (solo uso interno, no sale en ningún PDF) -->
     <aside class="col-rentab">
-      <section class="panel panel-rentab">
+      <section class="panel panel-rentab" id="panelRentab" data-plegable>
         <h2>Rentabilidad <span class="rt-interno">interno · no sale en el PDF</span></h2>
         <div class="campo" style="margin-bottom:.7rem;">
           <label>Descuento real del proveedor para esta cotización (%) — vacío = el del Excel</label>
@@ -324,13 +326,28 @@
       <div class="col-panel" style="display:flex; flex-direction:column; gap:1rem;">
         <section class="panel">
           <h2>Totales</h2>
-          <div class="grid-2" style="grid-template-columns:1fr; margin-bottom:.8rem;">
+          <div class="totales" id="rpTotales"></div>
+        </section>
+        <section class="panel panel-acciones">
+          <div class="acciones" style="flex-direction:column;">
+            <button class="btn btn-primario" id="rpBtnPdf">Generar PDF de repuestos</button>
+            <div id="rpMotivoPdf" class="motivo-pdf"></div>
+            <button class="btn btn-secundario" id="rpBtnHistorial">Ver historial de repuestos</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Ajustes de la cotización</h2>
+          <div class="grid-2 grid-ajustes">
             <div class="campo">
               <label>Moneda de salida</label>
               <select id="rpMoneda"><option>USD</option><option>ARS</option></select>
             </div>
             <div class="campo">
-              <label>Tipo de cambio (ARS por USD) — editable</label>
+              <label>IVA (21%)</label>
+              <select id="rpIva"><option value="no">Sin IVA</option><option value="si">Con IVA</option></select>
+            </div>
+            <div class="campo" style="grid-column: 1 / -1;">
+              <label>Tipo de cambio (ARS por USD) - editable</label>
               <div style="display:flex; gap:.4rem; align-items:center;">
                 <input id="rpTC" type="number" min="0" step="0.01" style="flex:1;">
                 <button type="button" id="rpBtnTC" title="Traer dólar oficial (DolarAPI)"
@@ -338,26 +355,16 @@
               </div>
               <div id="rpTCEstado" style="font-size:.68rem; color:#888; margin-top:.25rem;">Solo se usa si la moneda es ARS.</div>
             </div>
-            <div class="campo">
-              <label>IVA (21% sobre los repuestos)</label>
-              <select id="rpIva"><option value="no">Sin IVA</option><option value="si">Con IVA</option></select>
-            </div>
-            <div class="campo"><label>Recargo gastos fijos (% sobre subtotal de repuestos)</label><input id="rpRecargo" type="number" min="0" step="0.1" value="0"></div>
+            <div class="campo"><label>Recargo gastos fijos (%)</label><input id="rpRecargo" type="number" min="0" step="0.1" value="0"></div>
+            <div class="campo"><label>Envío (USD)</label><input id="rpEnvio" type="number" min="0" step="0.01"></div>
+            <div class="campo"><label>Transferencia bancaria (USD)</label><input id="rpTransf" type="number" min="0" step="0.01"></div>
             <div class="campo">
               <label>Incluir Duty (opcional)</label>
               <select id="rpDutyOn"><option value="no">No</option><option value="si">Sí</option></select>
             </div>
             <div class="campo oculto" id="campoDuty"><label>Gastos de Duty (USD)</label><input id="rpDuty" type="number" min="0" step="0.01" value="0"></div>
-            <div class="campo"><label>Envío (USD)</label><input id="rpEnvio" type="number" min="0" step="0.01"></div>
-            <div class="campo"><label>Costo por transferencia bancaria (USD)</label><input id="rpTransf" type="number" min="0" step="0.01"></div>
           </div>
-          <div class="totales" id="rpTotales"></div>
-        </section>
-        <section class="panel">
-          <div class="acciones" style="flex-direction:column;">
-            <button class="btn btn-primario" id="rpBtnPdf">Generar PDF de repuestos</button>
-            <button class="btn btn-secundario" id="rpBtnHistorial">Ver historial de repuestos</button>
-          </div>
+          <div class="aviso" style="margin-top:.7rem;">El recargo se calcula sobre el subtotal de repuestos. Recargo, envío, transferencia y Duty se suman en una sola línea, "Envío e importación", en el PDF.</div>
         </section>
       </div>
     </main>
@@ -461,9 +468,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="js/repuestos.js?v=6"></script>
+<script src="js/repuestos.js?v=7"></script>
 <script src="js/sync.js?v=1"></script>
 <script src="js/rentabilidad.js?v=2"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=13"></script>
 </body>
 </html>

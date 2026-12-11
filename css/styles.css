@@ -91,12 +91,13 @@ main {
   margin: 1.4rem auto 3rem;
   padding: 0 1.5rem;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.4rem;
   align-items: start;
 }
+main > * { min-width: 0; }
 @media (min-width: 980px) {
-  main { grid-template-columns: 1fr 380px; }
+  main { grid-template-columns: minmax(0, 1fr) 380px; }
   .col-ancha { grid-column: 1; }
   .col-panel { grid-column: 2; }
 }
@@ -453,7 +454,7 @@ footer.app-footer {
 /* ---------- Panel de rentabilidad (interno) ---------- */
 .col-rentab { grid-column: 1 / -1; }
 @media (min-width: 1480px) {
-  main:has(.col-rentab) { grid-template-columns: 1fr 380px 470px; }
+  main:has(.col-rentab) { grid-template-columns: minmax(0, 1fr) 380px 470px; }
   .col-rentab { grid-column: 3; }
 }
 .rt-interno { font-size: .65rem; font-weight: 600; color: #b3261e; text-transform: uppercase; letter-spacing: .03em; margin-left: .4rem; }
@@ -484,3 +485,35 @@ table.rt td.maxd { background: #eee; }
 #tituloConfirmados::after { content: "▾"; font-size: .9rem; }
 #tituloConfirmados.plegado { border-radius: 10px; }
 #tituloConfirmados.plegado::after { content: "▸"; }
+/* Secciones plegables (título clickeable) */
+section.panel[data-plegable] > h2 { cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; gap: .5rem; }
+section.panel[data-plegable] > h2::after { content: "▾"; font-size: .9rem; color: var(--violeta); }
+section.panel[data-plegable].plegado > h2::after { content: "▸"; }
+section.panel[data-plegable].plegado > *:not(h2) { display: none !important; }
+section.panel[data-plegable].plegado > h2 { border-bottom-color: transparent; margin-bottom: 0; padding-bottom: 0; }
+
+/* Tabla de descuentos plegable con resumen */
+.det-descuentos summary { cursor: pointer; font-size: .78rem; color: #555; font-weight: 600; padding: .2rem 0; }
+.det-descuentos summary span { font-weight: 500; color: var(--violeta); }
+.det-descuentos table { margin-top: .5rem; }
+.grid-ajustes { grid-template-columns: 1fr 1fr; gap: .8rem .9rem; }.grid-ajustes .campo { min-width: 0; }
+.grid-ajustes input, .grid-ajustes select { width: 100%; box-sizing: border-box; min-width: 0; }
+.grid-ajustes .campo > div { min-width: 0; }
+.grid-ajustes .campo > div input { flex: 1 1 auto; }
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  main { padding: 0 .7rem; gap: 1rem; margin-top: 1rem; }
+  section.panel { padding: 1rem .9rem 1.1rem; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-ajustes { grid-template-columns: 1fr 1fr; }
+  .tabs-top { padding: 0 .7rem; }
+  .tab-btn { padding: .5rem .8rem; font-size: .85rem; }
+  .confirmados-top { padding: 0 .7rem; }
+  table.items td.col-codigo, table.items th.col-codigo { width: 105px; }
+  table.items td.col-cant { width: 52px; }
+  table.items td.col-precio, table.items th.col-precio { width: 82px; }
+  table.items td.col-sub { width: 84px; font-size: .75rem; }
+  table.items td, table.items th { padding: .35rem .25rem; }
+  .header-interior { flex-wrap: wrap; gap: .4rem; }
+  .modal-caja { width: 96vw; padding: 1rem; }
+}

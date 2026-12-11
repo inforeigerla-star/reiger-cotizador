@@ -113,6 +113,19 @@
     // OJO: "const" de nivel superior no cuelga de window, por eso typeof y no window.X
     if (typeof ReigerRepuestos !== "undefined") ReigerRepuestos.init();
 
+    // Secciones plegables (título clickeable). El estado queda recordado en este navegador.
+    document.querySelectorAll("section.panel[data-plegable]").forEach(sec => {
+      const h2 = sec.querySelector("h2");
+      if (!h2) return;
+      const clave = "reiger_plegado_" + sec.id;
+      sec.classList.toggle("plegado", localStorage.getItem(clave) === "1");
+      h2.title = "Tocá para mostrar u ocultar";
+      h2.addEventListener("click", () => {
+        sec.classList.toggle("plegado");
+        localStorage.setItem(clave, sec.classList.contains("plegado") ? "1" : "0");
+      });
+    });
+
     // Presupuestos confirmados: se puede plegar tocando el título (queda recordado en este navegador).
     const tituloConf = $("tituloConfirmados"), listaConf = $("listaConfirmados");
     const aplicarPlegado = (plegado) => {
@@ -477,6 +490,13 @@
       ).join("") + relleno + "</tr>";
     }
     tabla.innerHTML = html;
+    // Resumen para mirar sin abrir la tabla: primera, una intermedia y última cantidad.
+    const resumen = $("resumenDescuentos");
+    if (resumen && cantidades.length) {
+      const pc = (c) => `${c}→${Math.round(tablaDescuentos[c] * 100)}%`;
+      const medio = cantidades[Math.floor(cantidades.length / 2)];
+      resumen.textContent = " · " + [cantidades[0], medio, cantidades[cantidades.length - 1]].map(pc).join("  ");
+    }
     tabla.querySelectorAll("input").forEach(inp => {
       inp.addEventListener("input", () => {
         const cant = Number(inp.dataset.cant);
